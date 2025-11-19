@@ -1,30 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <!-- Metadata -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page Title</title>
-
-  <!-- Google Fonts -->
+  <title>Variable Juice Bar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;1,400;1,600&display=swap"
-    rel="stylesheet">
-
-  <!-- CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/widget-page.css">
+  <style>
+    .juice-widget{background:var(--neutral-0);border:var(--border-width) solid var(--purple-100);border-radius:var(--border-radius);box-shadow:0 0.5em 1.5em var(--black-alpha-200);display:flex;flex-direction:column;gap:0.6em}
+    .juice-meter{align-items:flex-end;background:var(--neutral-50);border-radius:1.4em 1.4em 0.6em 0.6em;border:var(--border-width-small) dashed var(--purple-300);display:flex;height:8.5em;justify-content:center;margin:0 auto;position:relative;width:6em}
+    .juice-fill{background:linear-gradient(180deg,var(--teal-200),var(--teal-600));border-radius:1.2em 1.2em 0.3em 0.3em;bottom:0.4em;left:0.6em;right:0.6em;position:absolute;transition:height .25s ease}
+    .juice-fill.flash{animation:flash .45s ease}
+    .juice-value{color:var(--purple-700);font-size:1.4rem;font-weight:600;position:absolute;top:0.2em}
+    .juice-controls{display:flex;flex-direction:column;gap:0.4em}
+    .juice-actions{display:flex;flex-wrap:wrap;gap:0.5em}
+    .juice-note{background:var(--purple-50);border-radius:var(--border-radius);padding:0.45em 0.6em}
+    @keyframes flash{0%{transform:scaleY(1)}50%{transform:scaleY(1.08)}100%{transform:scaleY(1)}}
+  </style>
 </head>
-
 <body>
+  <div class="column column-md">
+    <section>
+      <div class="text">
+        <h1>Variables at the Juice Bar</h1>
+        <p>A variable is a labeled cup. You pour in one value, and it keeps that value safe until you swap it.</p>
+      </div>
+      <button class="button-semantic button-primary button-continue">
+        <span class="button-text">Continue</span>
+        <svg class="button-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 8L14.59 6.59L9 12.17V0H7V12.17L1.42 6.58L0 8L8 16L16 8Z" fill="white" />
+        </svg>
+      </button>
+    </section>
+    <section>
+      <div class="text">
+        <p>The code <code>cups = 6;</code> stores 6 in the <b>cups</b> variable. Reassigning is just pouring out the cup and filling it again.</p>
+      </div>
+      <button class="button-semantic button-primary button-continue">
+        <span class="button-text">Mix a drink</span>
+        <svg class="button-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 8L14.59 6.59L9 12.17V0H7V12.17L1.42 6.58L0 8L8 16L16 8Z" fill="white" />
+        </svg>
+      </button>
+    </section>
+    <section>
+      <div class="text">
+        <h2>Play with the cups variable</h2>
+        <p>Pick a value with the slider, store it, then press “Add 2 more cups” to run code like <code>cups = cups + 2;</code>.</p>
+      </div>
+      <div class="widget juice-widget" data-variable-name="cups">
+        <div class="juice-meter">
+          <div class="juice-fill" data-role="fill" style="height:25%"></div>
+          <span class="juice-value" data-role="value">5</span>
+        </div>
+        <div class="juice-controls">
+          <label for="cups-slider">Choose a value: <output data-role="display">5</output></label>
+          <input id="cups-slider" type="range" min="0" max="20" value="5" data-role="slider">
+        </div>
+        <div class="juice-actions">
+          <button type="button" class="button-semantic button-primary" data-action="store">Save amount</button>
+          <button type="button" class="button-semantic button-secondary" data-action="add">Add 2 more cups</button>
+        </div>
+        <p class="juice-note" data-role="note" aria-live="polite">cups is holding 5 right now.</p>
+      </div>
+      <button class="button-semantic button-primary button-continue">
+        <span class="button-text">Review</span>
+        <svg class="button-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 8L14.59 6.59L9 12.17V0H7V12.17L1.42 6.58L0 8L8 16L16 8Z" fill="white" />
+        </svg>
+      </button>
+    </section>
+    <section>
+      <div class="text">
+        <h2>Remember</h2>
+        <ul>
+          <li>Name each cup so you know what it stores.</li>
+          <li>Assigning writes a fresh value inside.</li>
+          <li>To change it, read the value, do math, then store the answer back.</li>
+        </ul>
+        <p>Now you can keep scores, health, or smoothie orders with your own variables.</p>
+      </div>
+    </section>
+  </div>
   <script type="module">
     import { WidgetPage } from "../js/WidgetPage.js";
-
+    import { Widget } from "../js/Widget.js";
+    class JuiceWidget extends Widget {
+      constructor(container, page) {
+        super(container, page);
+        this.name = container.dataset.variableName || "value";
+        this.valueEl = container.querySelector("[data-role='value']");
+        this.note = container.querySelector("[data-role='note']");
+        this.fill = container.querySelector("[data-role='fill']");
+        this.slider = container.querySelector("[data-role='slider']");
+        this.display = container.querySelector("[data-role='display']");
+        this.storeBtn = container.querySelector("[data-action='store']");
+        this.addBtn = container.querySelector("[data-action='add']");
+        this.value = Number(this.slider.value);
+        this.attachEvents();
+        this.updateDisplay(this.value);
+      }
+      attachEvents() {
+        this.slider.addEventListener("input", e => this.updateDisplay(e.target.value));
+        this.storeBtn.addEventListener("click", () => {
+          this.value = Number(this.slider.value);
+          this.refresh("Saved new amount.");
+          this.page.playActionSound();
+        });
+        this.addBtn.addEventListener("click", () => {
+          this.value += 2;
+          this.slider.value = this.value;
+          this.refresh(`Ran ${this.name} = ${this.name} + 2.`);
+          this.flashFill();
+          this.page.playCorrectSound();
+        });
+      }
+      refresh(message) {
+        this.valueEl.textContent = this.value;
+        const percent = Math.min(100, (this.value / this.slider.max) * 100) || 0;
+        this.fill.style.height = `${percent}%`;
+        this.updateDisplay(this.slider.value);
+        this.note.textContent = `${this.name} holds ${this.value}. ${message}`;
+      }
+      updateDisplay(value) {
+        this.display.textContent = value;
+      }
+      flashFill() {
+        this.fill.classList.add("flash");
+        setTimeout(() => this.fill.classList.remove("flash"), 450);
+      }
+    }
     document.addEventListener("DOMContentLoaded", () => {
-      const widgetPage = new WidgetPage("widget-page-template", document.body);
+      const widgetPage = new WidgetPage("Variable Juice Bar", document.body);
+      widgetPage.registerWidget(".juice-widget", JuiceWidget);
     });
   </script>
 </body>
-
 </html>
